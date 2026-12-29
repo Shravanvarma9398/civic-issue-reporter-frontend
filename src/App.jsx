@@ -5,7 +5,7 @@ import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
-import OfficialDashboard from "./pages/OfficialDashboard";
+import OfficialDashboard from "./pages/officialDashboard";
 import DemoOfficialLogin from "./pages/DemoOfficialLogin";
 import DemoOfficialDashboard from "./pages/DemoOfficialDashboard";
 import ReportIssue from "./pages/ReportIssue";
