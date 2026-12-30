@@ -1,5 +1,6 @@
 
-import { MapContainer, TileLayer, Marker } from "react-leaflet";
+import { useEffect, useRef } from "react";
+import { MapContainer, TileLayer, Marker, useMap } from "react-leaflet";
 import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 
@@ -7,7 +8,6 @@ import markerIcon from "leaflet/dist/images/marker-icon.png";
 import markerIcon2x from "leaflet/dist/images/marker-icon-2x.png";
 import markerShadow from "leaflet/dist/images/marker-shadow.png";
 
-// Explicitly configure marker images for Vite production builds.
 const complaintIcon = L.icon({
   iconUrl: markerIcon,
   iconRetinaUrl: markerIcon2x,
@@ -18,8 +18,26 @@ const complaintIcon = L.icon({
   shadowSize: [41, 41],
 });
 
+function MapResize({ position }) {
+  const map = useMap();
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      map.invalidateSize();
+      map.setView(position, 16);
+    }, 200);
+
+    return () => clearTimeout(timer);
+  }, [map, position]);
+
+  return null;
+}
+
 function ComplaintMap({ location }) {
-  if (!location?.coordinates || location.coordinates.length !== 2) {
+  if (
+    !location?.coordinates ||
+    location.coordinates.length !== 2
+  ) {
     return (
       <p className="text-sm text-gray-500">
         Location information unavailable.
@@ -27,18 +45,19 @@ function ComplaintMap({ location }) {
     );
   }
 
-  // GeoJSON coordinates are [longitude, latitude].
   const [longitude, latitude] = location.coordinates;
+  const position = [latitude, longitude];
 
   return (
     <MapContainer
-      center={[latitude, longitude]}
+      center={position}
       zoom={16}
       scrollWheelZoom={false}
       style={{
-        height: "220px",
+        height: "250px",
         width: "100%",
         borderRadius: "12px",
+        zIndex: 0,
       }}
     >
       <TileLayer
@@ -46,10 +65,9 @@ function ComplaintMap({ location }) {
         url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
       />
 
-      <Marker
-        position={[latitude, longitude]}
-        icon={complaintIcon}
-      />
+      <Marker position={position} icon={complaintIcon} />
+
+      <MapResize position={position} />
     </MapContainer>
   );
 }
